@@ -58,7 +58,7 @@ select quantityOnHand, lastRestockDate from Stocks where labId = 1 and consId = 
 +----------------+-----------------+
 | quantityOnHand | lastRestockDate |
 +----------------+-----------------+
-|         118.00 | 2026-11-22      |
+|         156.00 | 2026-11-23      |
 +----------------+-----------------+
 1 row in set (0.00 sec)
 
@@ -75,7 +75,7 @@ select @q
 +--------+
 | @q     |
 +--------+
-| 128.00 |
+| 166.00 |
 +--------+
 1 row in set (0.00 sec)
 
@@ -86,7 +86,7 @@ select quantityOnHand, lastRestockDate from Stocks where labId = 1 and consId = 
 +----------------+-----------------+
 | quantityOnHand | lastRestockDate |
 +----------------+-----------------+
-|         128.00 | 2026-11-22      |
+|         166.00 | 2026-11-23      |
 +----------------+-----------------+
 1 row in set (0.00 sec)
 

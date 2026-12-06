@@ -21,7 +21,7 @@ LEFT OUTER JOIN Person P2 ON R.pid = P2.pid
 | Test Fac2       | Karim Bennani   |
 | Hind Senhaji    | Salma Idrissi   |
 +-----------------+-----------------+
-9 rows in set (0.03 sec)
+9 rows in set (0.00 sec)
 
 --------------
 SELECT R.resId, CONCAT(A.firstName, ' ', A.lastName) AS approver_name
@@ -64,7 +64,7 @@ JOIN EquipmentUnit B ON A.modelId = B.modelId AND A.labId < B.labId
 | U7     | U6     |       1 |
 | U7     | U8     |       1 |
 +--------+--------+---------+
-7 rows in set (0.01 sec)
+7 rows in set (0.04 sec)
 
 --------------
 SELECT M.modelId, M.commercialName, COUNT(E.serialNo) AS nb_units
@@ -113,9 +113,9 @@ HAVING SUM(S.quantityOnHand) > (SELECT SUM(quantityOnHand) FROM Stocks)
 +-------+--------------------+----------------+
 | labId | name               | total_quantity |
 +-------+--------------------+----------------+
-|     1 | Physics Laboratory |         130.00 |
+|     1 | Physics Laboratory |         168.00 |
 +-------+--------------------+----------------+
-1 row in set (0.01 sec)
+1 row in set (0.00 sec)
 
 --------------
 SELECT C.consId, C.name
@@ -133,6 +133,6 @@ WHERE NOT EXISTS (SELECT L.labId
 +--------+----------------+
 |      1 | Nitrile Gloves |
 +--------+----------------+
-1 row in set (0.01 sec)
+1 row in set (0.00 sec)
 
 Bye

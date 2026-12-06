@@ -26,4 +26,14 @@ triggers_1.sql
 version1
 ./version1
 logs
+_my_work
+indexes.sql
+Lab_screenshots_new.pdf
+partitioning.sql
+report_final.pdf
+tablespaces.sql
+LAB8_screenshots_new.pdf
 run_all.bat
+
+# my own working files for Lab 8 (not part of the submission)
+**/_my_work/

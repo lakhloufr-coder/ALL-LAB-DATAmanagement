@@ -15,7 +15,7 @@ WHERE R.status = 'Approved'
 GROUP BY L.labId, L.name, DATE(R.plannedStart)
 --------------
 
-Query OK, 0 rows affected (0.07 sec)
+Query OK, 0 rows affected (0.03 sec)
 
 --------------
 SELECT * FROM UpcomingApprovedReservationsByLab
@@ -39,7 +39,7 @@ JOIN EquipmentModel M ON M.modelId = E.modelId
 GROUP BY L.labId, L.name, M.modelId, M.commercialName, M.category
 --------------
 
-Query OK, 0 rows affected (0.01 sec)
+Query OK, 0 rows affected (0.03 sec)
 
 --------------
 SELECT * FROM EquipmentInventoryByLab WHERE labId = 1
@@ -67,7 +67,7 @@ LEFT OUTER JOIN Reservation R ON P.pid = R.madeByPid
 GROUP BY P.pid, P.firstName, P.lastName
 --------------
 
-Query OK, 0 rows affected (0.01 sec)
+Query OK, 0 rows affected (0.02 sec)
 
 --------------
 SELECT * FROM PersonReservationSummary
@@ -138,7 +138,7 @@ JOIN Laboratory L ON S.labId = L.labId
 JOIN Consumable C ON C.consId = S.consId
 --------------
 
-Query OK, 0 rows affected (0.02 sec)
+Query OK, 0 rows affected (0.01 sec)
 
 --------------
 SELECT * FROM LaboratoryStockSummary WHERE labId = 2
