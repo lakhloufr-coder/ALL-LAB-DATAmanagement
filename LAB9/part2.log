@@ -1,0 +1,266 @@
+--------------
+SELECT '--- PART 2, check defaults ---' AS step
+--------------
+
++--------------------------------+
+| step                           |
++--------------------------------+
+| --- PART 2, check defaults --- |
++--------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT @@autocommit, @@transaction_isolation
+--------------
+
++--------------+-------------------------+
+| @@autocommit | @@transaction_isolation |
++--------------+-------------------------+
+|            1 | REPEATABLE-READ         |
++--------------+-------------------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT '--- TASK 1: failing creation (U99 does not exist) ---' AS step
+--------------
+
++-------------------------------------------------------+
+| step                                                  |
++-------------------------------------------------------+
+| --- TASK 1: failing creation (U99 does not exist) --- |
++-------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+INSERT INTO Reservation (resId, submissionTS, plannedStart, plannedEnd, purpose, status, madeByPid, projectCode, approverPid) VALUES (9, CURRENT_TIMESTAMP, '2026-12-15 09:00:00', '2026-12-17 18:00:00', 'Benchmark runs', 'Pending', 2, 'P1', NULL)
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+INSERT INTO Reserves (resId, serialNo) VALUES (9, 'U3')
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+INSERT INTO Reserves (resId, serialNo) VALUES (9, 'U99')
+--------------
+
+ERROR 1452 (23000) at line 7: Cannot add or update a child row: a foreign key constraint fails (`rlms_lab6`.`reserves`, CONSTRAINT `reserves_ibfk_2` FOREIGN KEY (`serialNo`) REFERENCES `equipmentunit` (`serialNo`))
+--------------
+SELECT '--- counts BEFORE rollback ---' AS step
+--------------
+
++--------------------------------+
+| step                           |
++--------------------------------+
+| --- counts BEFORE rollback --- |
++--------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT COUNT(*) FROM Reservation WHERE resId = 9
+--------------
+
++----------+
+| COUNT(*) |
++----------+
+|        1 |
++----------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT COUNT(*) FROM Reserves WHERE resId = 9
+--------------
+
++----------+
+| COUNT(*) |
++----------+
+|        1 |
++----------+
+1 row in set (0.00 sec)
+
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+SELECT '--- counts AFTER rollback ---' AS step
+--------------
+
++-------------------------------+
+| step                          |
++-------------------------------+
+| --- counts AFTER rollback --- |
++-------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT COUNT(*) FROM Reservation WHERE resId = 9
+--------------
+
++----------+
+| COUNT(*) |
++----------+
+|        0 |
++----------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT COUNT(*) FROM Reserves WHERE resId = 9
+--------------
+
++----------+
+| COUNT(*) |
++----------+
+|        0 |
++----------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT '--- TASK 2: successful creation (U3 + U7), COMMIT ---' AS step
+--------------
+
++-------------------------------------------------------+
+| step                                                  |
++-------------------------------------------------------+
+| --- TASK 2: successful creation (U3 + U7), COMMIT --- |
++-------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+INSERT INTO Reservation (resId, submissionTS, plannedStart, plannedEnd, purpose, status, madeByPid, projectCode, approverPid) VALUES (9, CURRENT_TIMESTAMP, '2026-12-15 09:00:00', '2026-12-17 18:00:00', 'Benchmark runs', 'Pending', 2, 'P1', NULL)
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+INSERT INTO Reserves (resId, serialNo) VALUES (9, 'U3')
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+INSERT INTO Reserves (resId, serialNo) VALUES (9, 'U7')
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+COMMIT
+--------------
+
+Query OK, 0 rows affected (0.01 sec)
+
+--------------
+SELECT * FROM Reservation WHERE resId = 9
+--------------
+
++-------+---------------------+---------------------+---------------------+----------------+---------+-----------+-------------+-------------+
+| resId | submissionTS        | plannedStart        | plannedEnd          | purpose        | status  | madeByPid | projectCode | approverPid |
++-------+---------------------+---------------------+---------------------+----------------+---------+-----------+-------------+-------------+
+|     9 | 2026-12-15 00:27:46 | 2026-12-15 09:00:00 | 2026-12-17 18:00:00 | Benchmark runs | Pending |         2 | P1          |        NULL |
++-------+---------------------+---------------------+---------------------+----------------+---------+-----------+-------------+-------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT * FROM Reserves WHERE resId = 9
+--------------
+
++-------+----------+
+| resId | serialNo |
++-------+----------+
+|     9 | U3       |
+|     9 | U7       |
++-------+----------+
+2 rows in set (0.00 sec)
+
+--------------
+SELECT '--- TASK 3: trigger effect and rollback ---' AS step
+--------------
+
++---------------------------------------------+
+| step                                        |
++---------------------------------------------+
+| --- TASK 3: trigger effect and rollback --- |
++---------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT quantityOnHand FROM Stocks WHERE labId = 1 AND consId = 1
+--------------
+
++----------------+
+| quantityOnHand |
++----------------+
+|         170.00 |
++----------------+
+1 row in set (0.00 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+INSERT INTO Consumes (resId, labId, consId, quantityUsed) VALUES (6, 1, 1, 5.00)
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+
+--------------
+SELECT quantityOnHand FROM Stocks WHERE labId = 1 AND consId = 1
+--------------
+
++----------------+
+| quantityOnHand |
++----------------+
+|         165.00 |
++----------------+
+1 row in set (0.00 sec)
+
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+SELECT quantityOnHand FROM Stocks WHERE labId = 1 AND consId = 1
+--------------
+
++----------------+
+| quantityOnHand |
++----------------+
+|         170.00 |
++----------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT COUNT(*) FROM Consumes WHERE resId = 6 AND labId = 1 AND consId = 1
+--------------
+
++----------+
+| COUNT(*) |
++----------+
+|        0 |
++----------+
+1 row in set (0.00 sec)
+
+Bye

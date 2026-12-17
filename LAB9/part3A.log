@@ -1,0 +1,156 @@
+--------------
+SELECT 'SESSION A' AS who, @@autocommit, @@transaction_isolation
+--------------
+
++-----------+--------------+-------------------------+
+| who       | @@autocommit | @@transaction_isolation |
++-----------+--------------+-------------------------+
+| SESSION A |            1 | REPEATABLE-READ         |
++-----------+--------------+-------------------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT '--- TASK 1 step 1 (A): update, not committed ---' AS step
+--------------
+
++--------------------------------------------------+
+| step                                             |
++--------------------------------------------------+
+| --- TASK 1 step 1 (A): update, not committed --- |
++--------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+UPDATE Stocks SET quantityOnHand = quantityOnHand - 5 WHERE labId = 1 AND consId = 1
+--------------
+
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+SELECT quantityOnHand FROM Stocks WHERE labId = 1 AND consId = 1
+--------------
+
++----------------+
+| quantityOnHand |
++----------------+
+|         165.00 |
++----------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT '--- TASK 1 step 4 (A): COMMIT ---' AS step
+--------------
+
++-----------------------------------+
+| step                              |
++-----------------------------------+
+| --- TASK 1 step 4 (A): COMMIT --- |
++-----------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+COMMIT
+--------------
+
+Query OK, 0 rows affected (0.04 sec)
+
+--------------
+SELECT '--- TASK 1 step 7 (A): restore stock +5 ---' AS step
+--------------
+
++---------------------------------------------+
+| step                                        |
++---------------------------------------------+
+| --- TASK 1 step 7 (A): restore stock +5 --- |
++---------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+UPDATE Stocks SET quantityOnHand = quantityOnHand + 5 WHERE labId = 1 AND consId = 1
+--------------
+
+Query OK, 1 row affected (0.06 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+SELECT quantityOnHand FROM Stocks WHERE labId = 1 AND consId = 1
+--------------
+
++----------------+
+| quantityOnHand |
++----------------+
+|         170.00 |
++----------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT '--- TASK 2 step 1 (A): FOR UPDATE on reservation 9 ---' AS step
+--------------
+
++--------------------------------------------------------+
+| step                                                   |
++--------------------------------------------------------+
+| --- TASK 2 step 1 (A): FOR UPDATE on reservation 9 --- |
++--------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+SELECT resId, status FROM Reservation WHERE resId = 9 FOR UPDATE
+--------------
+
++-------+---------+
+| resId | status  |
++-------+---------+
+|     9 | Pending |
++-------+---------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT '--- TASK 2 step 3 (A): approve and COMMIT ---' AS step
+--------------
+
++-----------------------------------------------+
+| step                                          |
++-----------------------------------------------+
+| --- TASK 2 step 3 (A): approve and COMMIT --- |
++-----------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+UPDATE Reservation SET status = 'Approved', approverPid = 3 WHERE resId = 9
+--------------
+
+Query OK, 1 row affected (0.05 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+COMMIT
+--------------
+
+Query OK, 0 rows affected (0.01 sec)
+
+--------------
+SELECT resId, status, approverPid FROM Reservation WHERE resId = 9
+--------------
+
++-------+----------+-------------+
+| resId | status   | approverPid |
++-------+----------+-------------+
+|     9 | Approved |           3 |
++-------+----------+-------------+
+1 row in set (0.00 sec)
+
+Bye

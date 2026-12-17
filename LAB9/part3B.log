@@ -1,0 +1,157 @@
+--------------
+SELECT 'SESSION B' AS who, @@autocommit, @@transaction_isolation
+--------------
+
++-----------+--------------+-------------------------+
+| who       | @@autocommit | @@transaction_isolation |
++-----------+--------------+-------------------------+
+| SESSION B |            1 | REPEATABLE-READ         |
++-----------+--------------+-------------------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT '--- TASK 1 step 2 (B): plain SELECT, no transaction ---' AS step
+--------------
+
++---------------------------------------------------------+
+| step                                                    |
++---------------------------------------------------------+
+| --- TASK 1 step 2 (B): plain SELECT, no transaction --- |
++---------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT quantityOnHand FROM Stocks WHERE labId = 1 AND consId = 1
+--------------
+
++----------------+
+| quantityOnHand |
++----------------+
+|         170.00 |
++----------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT '--- TASK 1 step 3 (B): START TRANSACTION + SELECT ---' AS step
+--------------
+
++-------------------------------------------------------+
+| step                                                  |
++-------------------------------------------------------+
+| --- TASK 1 step 3 (B): START TRANSACTION + SELECT --- |
++-------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+SELECT quantityOnHand FROM Stocks WHERE labId = 1 AND consId = 1
+--------------
+
++----------------+
+| quantityOnHand |
++----------------+
+|         170.00 |
++----------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT '--- TASK 1 step 5 (B): same SELECT after A committed, B still in transaction ---' AS step
+--------------
+
++----------------------------------------------------------------------------------+
+| step                                                                             |
++----------------------------------------------------------------------------------+
+| --- TASK 1 step 5 (B): same SELECT after A committed, B still in transaction --- |
++----------------------------------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT quantityOnHand FROM Stocks WHERE labId = 1 AND consId = 1
+--------------
+
++----------------+
+| quantityOnHand |
++----------------+
+|         170.00 |
++----------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT '--- TASK 1 step 6 (B): COMMIT then SELECT ---' AS step
+--------------
+
++-----------------------------------------------+
+| step                                          |
++-----------------------------------------------+
+| --- TASK 1 step 6 (B): COMMIT then SELECT --- |
++-----------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+COMMIT
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+SELECT quantityOnHand FROM Stocks WHERE labId = 1 AND consId = 1
+--------------
+
++----------------+
+| quantityOnHand |
++----------------+
+|         165.00 |
++----------------+
+1 row in set (0.00 sec)
+
+--------------
+SELECT '--- TASK 2 step 2 (B): same FOR UPDATE, should wait ---' AS step
+--------------
+
++---------------------------------------------------------+
+| step                                                    |
++---------------------------------------------------------+
+| --- TASK 2 step 2 (B): same FOR UPDATE, should wait --- |
++---------------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+--------------
+SELECT resId, status FROM Reservation WHERE resId = 9 FOR UPDATE
+--------------
+
++-------+----------+
+| resId | status   |
++-------+----------+
+|     9 | Approved |
++-------+----------+
+1 row in set (4.12 sec)
+
+--------------
+SELECT '--- TASK 2 step 4 (B): resumed, now ROLLBACK ---' AS step
+--------------
+
++--------------------------------------------------+
+| step                                             |
++--------------------------------------------------+
+| --- TASK 2 step 4 (B): resumed, now ROLLBACK --- |
++--------------------------------------------------+
+1 row in set (0.00 sec)
+
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected (0.00 sec)
+
+Bye

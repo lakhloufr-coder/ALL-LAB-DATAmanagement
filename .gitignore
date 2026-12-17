@@ -15,6 +15,7 @@ sqlfiles/
 **/rlms.sql
 **/part2_lab.sql
 
+
 # Ignore un fichier précis dans le dossier LAB6
 **/LAB6/part1_lab.sql
 .gitignore 
@@ -37,3 +38,6 @@ run_all.bat
 
 # my own working files for Lab 8 (not part of the submission)
 **/_my_work/
+./drafts 
+./examen-prep
+./week13-study
